@@ -24,6 +24,22 @@ public class ProductService {
         if(repository.findById(id).isPresent()){
             return repository.findById(id);
         }else{
+            throw new Exception("Id not found..! please check the product ID");
+        }
+    }
+
+    public Optional<Product> UpdateProduct(Long id, Product prod) throws Exception {
+        Optional<Product> existingProduct = repository.findById(id);
+        if(existingProduct.isPresent()){
+            Product p1 = existingProduct.get();
+            p1.setPrice(prod.getPrice());
+            p1.setQuantity(prod.getQuantity());
+            p1.setName(prod.getName());
+            repository.save(p1);
+
+            return  Optional.of(p1);
+        }
+        else{
             throw new Exception("Id not found");
         }
     }

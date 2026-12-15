@@ -2,6 +2,7 @@ package com.sweetystore.controller;
 
 import com.sweetystore.entity.Product;
 import com.sweetystore.service.ProductService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,8 +24,12 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public Optional<Product> getById(@PathVariable Long id){
+    public Optional<Product> getById(@PathVariable Long id) throws Exception {
         return service.getById(id);
+    }
+    @PatchMapping("/{id}")
+    public ResponseEntity<Optional<Product>>updateProduct(@PathVariable long id, @RequestBody Product product) throws Exception {
+        return ResponseEntity.badRequest().body(service.UpdateProduct(id,product));
     }
 
     @GetMapping
