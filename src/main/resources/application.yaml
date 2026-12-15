@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: sweety-store-management
+
+  datasource:
+    url: jdbc:postgresql://localhost:15432/sweety_store
+    username: admin
+    password: root
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
