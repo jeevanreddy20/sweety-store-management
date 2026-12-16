@@ -1,6 +1,7 @@
 package com.sweetystore.service;
 
 import com.sweetystore.entity.Product;
+import com.sweetystore.exception.ProductNotFoundException;
 import com.sweetystore.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +25,7 @@ public class ProductService {
         if(repository.findById(id).isPresent()){
             return repository.findById(id);
         }else{
-            throw new Exception("Id not found..! please check the product ID");
+            throw new ProductNotFoundException("Id not found..! please check the product ID");
         }
     }
 
@@ -40,18 +41,18 @@ public class ProductService {
             return  Optional.of(p1);
         }
         else{
-            throw new Exception("Id not found");
+            throw new ProductNotFoundException("product Id not found...!");
         }
     }
 
-    public String deleteProduct(long id)throws Exception{
+    public String deleteProduct(long id)throws RuntimeException{
         Optional<Product> prod = repository.findById(id);
         if(prod.isPresent()){
             repository.deleteById(id);
             return "product has been deleted";
         }
         else{
-            throw new Exception("Id not present, Please check you  product ID");
+            throw new ProductNotFoundException("Id not present, Please check you  product ID");
         }
     }
 
