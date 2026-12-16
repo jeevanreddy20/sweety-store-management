@@ -44,6 +44,17 @@ public class ProductService {
         }
     }
 
+    public String deleteProduct(long id)throws Exception{
+        Optional<Product> prod = repository.findById(id);
+        if(prod.isPresent()){
+            repository.deleteById(id);
+            return "product has been deleted";
+        }
+        else{
+            throw new Exception("Id not present, Please check you  product ID");
+        }
+    }
+
     public List<Product> getAll() {
         return repository.findAll();
     }

@@ -32,6 +32,11 @@ public class ProductController {
         return ResponseEntity.badRequest().body(service.UpdateProduct(id,product));
     }
 
+    @DeleteMapping("/{id}")
+    public String deleteProduct(@PathVariable long id) throws Exception{
+        return service.deleteProduct(id);
+    }
+
     @GetMapping
     public List<Product> getAll() {
         return service.getAll();
