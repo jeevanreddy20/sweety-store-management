@@ -2,6 +2,7 @@ package com.sweetystore.controller;
 
 import com.sweetystore.entity.Product;
 import com.sweetystore.service.ProductService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,8 +19,8 @@ public class ProductController {
         this.service = service;
     }
 
-    @PostMapping
-    public Product create(@RequestBody Product product) {
+    @PostMapping("/create")
+    public Product create(@Valid @RequestBody Product product) {
         return service.save(product);
     }
 
@@ -27,8 +28,9 @@ public class ProductController {
     public Optional<Product> getById(@PathVariable Long id) throws Exception {
         return service.getById(id);
     }
+
     @PatchMapping("/{id}")
-    public ResponseEntity<Optional<Product>>updateProduct(@PathVariable long id, @RequestBody Product product) throws Exception {
+    public ResponseEntity<Optional<Product>>updateProduct(@Valid @PathVariable long id, @RequestBody Product product) throws Exception {
         return ResponseEntity.ok().body(service.UpdateProduct(id,product));
     }
 

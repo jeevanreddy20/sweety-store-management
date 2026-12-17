@@ -1,6 +1,9 @@
 package com.sweetystore.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 
 @Entity
@@ -15,10 +18,12 @@ public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    @NotBlank(message = "Product name must not be empty")
     private String name;
 
+    @PositiveOrZero
     private Double price;
 
+    @Positive
     private Integer quantity;
 }
