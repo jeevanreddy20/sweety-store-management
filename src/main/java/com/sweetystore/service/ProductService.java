@@ -1,7 +1,10 @@
 package com.sweetystore.service;
 
+import com.sweetystore.dto.ProductRequestDto;
+import com.sweetystore.dto.ProductResponseDto;
 import com.sweetystore.entity.Product;
 import com.sweetystore.exception.ProductNotFoundException;
+import com.sweetystore.mapper.ProductMapper;
 import com.sweetystore.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
@@ -12,33 +15,42 @@ import java.util.Optional;
 public class ProductService {
 
     private final ProductRepository repository;
+    private final ProductMapper mapper;
 
-    public ProductService(ProductRepository repository) {
+    public ProductService(ProductRepository repository, ProductMapper mapper) {
         this.repository = repository;
+        this.mapper = mapper;
     }
 
-    public Product save(Product product) {
-        return repository.save(product);
+    public ProductResponseDto saveProduct(ProductRequestDto request) {
+
+        Product product = mapper.toEntity(request);
+
+        Product savedProduct = repository.save(product);
+
+        return mapper.toResponseDto(savedProduct);
     }
 
-    public Optional<Product> getById(long id) throws Exception {
-        if(repository.findById(id).isPresent()){
-            return repository.findById(id);
+    public ProductResponseDto getById(long id) throws Exception {
+        Optional<Product> product = repository.findById(id);
+        if(product.isPresent()){
+            Product productInfo = product.get();
+            return mapper.toResponseDto(productInfo);
         }else{
             throw new ProductNotFoundException("Id not found..! please check the product ID");
         }
     }
 
-    public Optional<Product> UpdateProduct(Long id, Product prod) throws Exception {
+    public ProductResponseDto updateProduct(Long id, ProductRequestDto prod) throws Exception {
         Optional<Product> existingProduct = repository.findById(id);
         if(existingProduct.isPresent()){
             Product p1 = existingProduct.get();
             p1.setPrice(prod.getPrice());
             p1.setQuantity(prod.getQuantity());
             p1.setName(prod.getName());
-            repository.save(p1);
+            Product updatedProduct =repository.save(p1);
 
-            return  Optional.of(p1);
+            return  mapper.toResponseDto(updatedProduct);
         }
         else{
             throw new ProductNotFoundException("product Id not found...!");
@@ -56,7 +68,10 @@ public class ProductService {
         }
     }
 
-    public List<Product> getAll() {
-        return repository.findAll();
+    public List<ProductResponseDto> getAll() {
+        return repository.findAll()
+                .stream()
+                .map(mapper::toResponseDto)
+                .toList();
     }
 }
