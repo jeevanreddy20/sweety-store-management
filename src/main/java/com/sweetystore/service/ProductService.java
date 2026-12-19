@@ -2,7 +2,9 @@ package com.sweetystore.service;
 
 import com.sweetystore.dto.ProductRequestDto;
 import com.sweetystore.dto.ProductResponseDto;
+import com.sweetystore.dto.StockAdjustmentRequestDto;
 import com.sweetystore.entity.Product;
+import com.sweetystore.exception.InsufficientStockException;
 import com.sweetystore.exception.ProductNotFoundException;
 import com.sweetystore.mapper.ProductMapper;
 import com.sweetystore.repository.ProductRepository;
@@ -56,6 +58,57 @@ public class ProductService {
             throw new ProductNotFoundException("product Id not found...!");
         }
     }
+
+    public ProductResponseDto addStock(Long id, StockAdjustmentRequestDto request) throws ProductNotFoundException {
+        if(request == null|| request.getQuantity() == null || request.getQuantity() <= 0){
+            throw new IllegalArgumentException("Stock adjustment quantity must be greater than zero");
+        }
+        Optional<Product> product = repository.findById(id);
+        if (product.isEmpty()){
+            throw new ProductNotFoundException("product not found");
+        }else{
+            Product productdetails = product.get();
+            int updatedQuantity;
+
+            try {
+                updatedQuantity = Math.addExact(
+                        productdetails.getQuantity(),
+                        request.getQuantity()
+                );
+            } catch (ArithmeticException ex) {
+                throw new IllegalArgumentException(
+                        "Stock quantity exceeds the supported limit", ex
+                );
+            }
+            productdetails.setQuantity(updatedQuantity);
+           return mapper.toResponseDto(repository.save(productdetails));
+        }
+    }
+
+    public ProductResponseDto deductStock(
+            Long id,
+            StockAdjustmentRequestDto request) throws InsufficientStockException {
+        if (request == null || request.getQuantity() == null || request.getQuantity() <= 0) {
+            throw new IllegalArgumentException("Stock adjustment quantity must be greater than zero");
+        }
+        Optional<Product> product = repository.findById(id);
+        if(product.isEmpty()){
+            throw new ProductNotFoundException("Product not found");
+        }
+        else{
+            Product productDetails = product.get();
+            if(request.getQuantity() > productDetails.getQuantity()){
+                throw new InsufficientStockException("Quantity is greater then present quantity");
+            }
+            else {
+                int updatedQuantity = productDetails.getQuantity()- request.getQuantity();
+                productDetails.setQuantity(updatedQuantity);
+            }
+            return mapper.toResponseDto(repository.save(productDetails));
+        }
+
+    }
+
 
     public String deleteProduct(long id)throws RuntimeException{
         Optional<Product> prod = repository.findById(id);

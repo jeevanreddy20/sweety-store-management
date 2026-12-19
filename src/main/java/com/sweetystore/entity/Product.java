@@ -24,6 +24,6 @@ public class Product {
     @PositiveOrZero
     private Double price;
 
-    @Positive
+    @PositiveOrZero
     private Integer quantity;
 }
