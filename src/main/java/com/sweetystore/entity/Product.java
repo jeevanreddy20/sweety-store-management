@@ -26,4 +26,7 @@ public class Product {
 
     @PositiveOrZero
     private Integer quantity;
+
+    @Version
+    private Long version;
 }

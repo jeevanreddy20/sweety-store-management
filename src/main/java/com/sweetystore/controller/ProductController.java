@@ -3,7 +3,6 @@ package com.sweetystore.controller;
 import com.sweetystore.dto.ProductRequestDto;
 import com.sweetystore.dto.ProductResponseDto;
 import com.sweetystore.dto.StockAdjustmentRequestDto;
-import com.sweetystore.entity.Product;
 import com.sweetystore.exception.InsufficientStockException;
 import com.sweetystore.service.ProductService;
 import jakarta.validation.Valid;
@@ -11,8 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
-
 @RestController
 @RequestMapping("/products")
 public class ProductController {
@@ -57,4 +54,10 @@ public class ProductController {
     public List<ProductResponseDto> getAll() {
         return service.getAll();
     }
+
+    @GetMapping("/low-stock/{threshold}")
+    public List<ProductResponseDto> lowStockAlert(@PathVariable Integer threshold) {
+        return service.getLowStockProducts(threshold);
+    }
+
 }

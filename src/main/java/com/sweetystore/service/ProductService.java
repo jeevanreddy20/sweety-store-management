@@ -109,6 +109,20 @@ public class ProductService {
 
     }
 
+    public List<ProductResponseDto> getLowStockProducts(Integer threshold) {
+
+        if (threshold == null || threshold < 0) {
+            throw new IllegalArgumentException("Threshold must be zero or greater");
+        }
+
+        List<ProductResponseDto> list = repository
+                .findByQuantityLessThanEqual(threshold)
+                .stream()
+                .map(mapper::toResponseDto)
+                .toList();
+        return list;
+    }
+
 
     public String deleteProduct(long id)throws RuntimeException{
         Optional<Product> prod = repository.findById(id);
